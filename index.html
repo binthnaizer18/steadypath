@@ -204,7 +204,8 @@ html.dark :is(.whycard,.success,.art,.sequence-step,.sequence-figure,.video-guid
 html.dark .cal span.on{background:#3f9a6d}html.dark :is(.notice,.myplan){background:#362d1c;color:#f2deb6;border-color:#4c3f25}
 html.dark .tile.in{background:#3a2a1a;color:#ffc98f}html.dark .tile.out{background:#17303f;color:#a6d8f8}html.dark .tile.res.def{background:#163a26;color:#a9e8bf}html.dark .tile.res.sur{background:#402022;color:#ffb4b4}
 html.dark .motcard .btn{background:#e3eee7}
-html.dark .menu{color:#e3eee7}</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+html.dark .menu{color:#e3eee7}.fire{font-size:17px;font-weight:800;margin:10px 0}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">S</div><div><b>SteadyPath</b><small>PERSONAL WELLNESS</small></div></div><nav class="nav" id="nav">
 <button class="active" data-page="dashboard">⌂ &nbsp; Dashboard</button><button data-page="mindful">❀ &nbsp; Craving coach</button><button data-page="food">◉ &nbsp; Food diary</button><button data-page="workout">✦ &nbsp; Daily workout</button><button data-page="fasting">◷ &nbsp; Fasting</button><button data-page="progress">↗ &nbsp; Weight & progress</button><button data-page="hydration">♧ &nbsp; Hydration</button><button data-page="history">▤ &nbsp; History & reports</button><button data-page="settings">⚙ &nbsp; Profile & settings</button></nav><div class="side-note"><b>Small steps, steady progress.</b><br>Your health journey, one day at a time.</div></aside>
 <main class="main"><header class="top"><div class="row"><button class="menu" id="menu">☰</button><div><small id="dateTop"></small><strong id="titleTop">Your daily overview</strong></div></div><div class="row"><span class="tiny" id="saveState">Saved on this device</span><div class="logo" id="avatar" style="width:34px;height:34px;border-radius:50%">S</div></div></header>
@@ -460,26 +461,175 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const timeText=d=>new Date(d).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 
 /* ---------- rotating messages ---------- */
-const WHY_LINES=[
-"You started for a reason, and that reason still belongs to you.","Discipline is a promise you keep in small pieces.","Motivation may visit late; you can begin without waiting for it.","The next choice is fresh, whatever the last one was.","You are stronger than one passing urge.","Consistency is built on ordinary days, including this one.","A slow step forward is still a step forward.","You do not have to be perfect to be committed.","Every return makes returning easier.","Your future is shaped by what you repeat, not by one moment.",
-"Strength can be quiet: a pause, a breath, a better choice.","You can feel tired and still do one kind thing for yourself.","A craving is loud for a while, and it can pass.","Progress often works before you can see it.","You are allowed to begin again at any hour.","The effort you give on hard days matters.","Caring for yourself is something you practise, not something you earn.","Small wins are real wins.","You are learning a skill, and skills take repetition.","One difficult day cannot erase what you have learned.",
-"Calm choices come more easily when you pause first.","Your goal needs patience more than pressure.","Showing up imperfectly beats waiting to feel ready.","You have faced hard moments before and kept going.","Self-respect grows each time you listen to what you need.","The habit you want is made from moments like this.","You can want the food and still decide with a clear head.","Being honest with yourself is a form of courage.","Your body deserves care today, not only when you reach a goal.","The path is steady because you keep coming back to it.",
-"A plan is there to help you, never to punish you.","Doing a little is far better than giving up on the day.","Confidence follows action more often than it comes first.","You are not behind; you are here and you can act.","Each mindful moment loosens an old habit.","Your worth does not rise or fall with the scale.","What feels hard today can feel familiar later.","You can be gentle and determined together.","The person you hope to become starts with what you do now.","Keep the promise small enough to keep.",
-"Restarting is part of consistency.","Feelings are real, and they do not have to steer.","There is power in waiting a few minutes.","Your effort counts even when nobody sees it.","A good routine carries you when energy is low.","You can learn from a slip without carrying shame.","Today does not need to be big to be useful.","Trust is rebuilt one kept promise at a time.","Look at how far patience can take you.","You are choosing direction, not perfection.",
-"A clear reason can steady a restless mind.","The urge asks for now; your goal asks you to think.","Every glass, step and pause is a vote for your health.","Kindness keeps you going longer than harshness.","You can handle some discomfort without rushing to fix it.","Growth is often repetitive, and that is fine.","Your next action matters more than your mood about it.","Good habits are allowed to feel awkward at first.","Protect the basics and the rest gets easier.","You have not missed your chance.",
-"Effort and rest both belong in a disciplined life.","A thoughtful yes is as strong as a thoughtful no.","The day is not ruined; it is still going.","You can do the next part without solving everything.","Your attention is a tool; point it where you want to grow.","Lasting change is rarely dramatic.","Each honest check-in tells you something useful.","You are building proof that you can return.","The easy choice and the helpful one can be brought closer.","Stay with the process long enough to let it work.",
-"You deserve goals that make your life bigger, not smaller.","A quiet yes to yourself can change the afternoon.","Difficulty is not the same as failure.","You can lead yourself with patience.","The basics done often are powerful.","Your reason is worth remembering today.","One steady decision can settle a busy mind.","You are still in this."];
-const ACT_LINES=[
-"Take one slow breath before you decide.","Drink a glass of water and check in again.","Pick the smallest useful action and do it now.","Stand up, stretch, and give yourself two minutes.","Ask your stomach and your feelings what they each need.","Open your book or task and do just the first line.","If you are hungry, eat a proper meal and enjoy it.","Put one tempting thing out of sight.","Say your reason out loud once.","Move gently for five minutes.",
-"Write one sentence about how you feel.","Message someone who makes you feel supported.","Sit down for your next meal and taste it.","Wait ten minutes, then choose on purpose.","Plan one simple meal for later.","Tidy one small spot to reset your mind.","Step outside or look out of a window for a moment.","Relax your jaw and drop your shoulders.","Start a short timer and begin.","Notice one thing you have already done well today.",
-"Prepare one thing tonight that helps tomorrow.","Decide what enough looks like for this moment.","Choose water first, then listen to your hunger.","Take the next step and let the later steps wait.","Forgive the last choice and make the next one.","Give the urge a name and watch it for a minute.","Put your phone down while you eat.","Do your easiest exercise once.","Ask what you would tell a good friend right now.","Keep going at a pace you can repeat.",
-"Rest if you are tired; food cannot replace sleep.","Log what happened, without judging it.","Make your helpful choice easy to reach.","Begin before the excuses get longer.","Celebrate the pause, whatever comes after it.","Read your if-then plan and try it once.","Fill your water bottle and keep it close.","Change rooms and give your mind something new.","Breathe out slowly, longer than you breathe in.","Finish one small job you have been avoiding.",
-"Choose a food that will satisfy you, not punish you.","Walk a few steps and feel your feet.","Set one clear intention for the next hour.","Keep one promise to yourself before evening.","Ask for help if today feels heavy.","Serve your food on a plate and sit with it.","Look at your week, not only today.","Close the extra tabs and do one thing.","Play one song and move to it.","Thank yourself for trying.",
-"Check how hungry you are from zero to ten.","Do the task for five minutes only.","Leave the kitchen once your meal is finished.","Write down what usually happens next, and change one part.","Start your meal before hunger becomes overwhelming.","Stretch your arms overhead and breathe.","Pick up where you left off.","Remove one obstacle between you and your goal.","Let the next hour be a fresh start.","Choose sleep on time tonight.",
-"Notice the flavour and texture of your next bite.","Make a cup of plain tea and pause.","Review one small win from this week.","Set out your clothes or mat for movement.","Name the feeling, then choose what would soothe it.","Speak to yourself with respect.","Return to one habit, not all of them.","Count five things you can see.","Do what helps, then let it be enough.","Keep your eyes on the next step.",
-"Put your reason where you can see it.","Balance your plate with something that keeps you full.","Turn one big goal into one action.","Take a real break without your screen.","Ask: will this choice help the evening I want?","Be patient with yourself for the next ten minutes.","Smile at the effort, even if it was small.","Now take that step."];
-function motAt(n){const N=WHY_LINES.length*ACT_LINES.length,x=(n*79)%N;return WHY_LINES[Math.floor(x/ACT_LINES.length)]+' '+ACT_LINES[x%ACT_LINES.length]}
-function nextMot(){let n=Math.floor(Math.random()*6084);try{let last=localStorage.getItem('steadypath_mot_n');if(last!==null)n=(+last+1)%6084;localStorage.setItem('steadypath_mot_n',n)}catch(e){}return motAt(n)}
+const OPEN=`Get up, warrior.
+No more excuses.
+Nobody will do this for you.
+You said you want it.
+That dress is waiting.
+Your big day is coming.
+Confidence is earned.
+Talk is cheap.
+Enough waiting.
+Wake that fire.
+This is your fight.
+Eyes on the goal.
+You are not done.
+Stop negotiating.
+Your comeback starts now.
+Let them talk.
+Prove it to yourself.
+You know the drill.
+Stand tall.
+Discipline time.
+The mirror can wait, work can't.
+You started this.
+Want that glow?
+Want that confidence?
+You miss feeling beautiful?
+Yesterday is gone.
+Monday is a myth.
+Boredom is not your boss.
+Cravings bark. You lead.
+You are the boss here.
+Hard? Good.
+Tired of feeling hidden?
+Your wardrobe is waiting for its moment.
+Build her today.
+She is in there.
+Big dreams need daily work.
+One day? No. Today.
+Your word matters.
+Chin up.
+Back in the game.
+Fight for your own smile.
+You deserve that proud feeling.
+Quiet work, loud results.
+No rescue is coming.
+Own this hour.
+Autopilot off.
+Show up.
+Lazy voice talking? Mute it.
+You have survived harder words.
+Turn that hurt into work.
+Don't just wish.
+Courage, girl.
+The plan is yours.
+This moment counts.
+Your future is watching.
+Be stubborn about your dream.
+Slipped? So what.
+Rise again.
+Make yourself proud.
+Your goal didn't move.
+Remember your reason.
+Game face on.
+Less drama, more action.
+You want change?
+The clock is running.
+No pity party.
+Strong women practise.
+Walk like you mean it.
+Lock in.
+Head up, shoulders back.
+You came too far to shrug.
+Earn tonight's proud smile.
+This is not a rehearsal.
+Fire in, excuses out.
+Queen, report for duty.`.split('\n');
+const PUSH=`Move now.
+Start with ten minutes.
+Do the next right thing.
+Drink water, then decide.
+Open that workout.
+Plate it. Sit. Eat properly.
+Hungry? Eat real food. Bored? Move.
+Finish one page first.
+Walk away from the snack shelf.
+Log it honestly.
+No hiding, write it down.
+Stand up this second.
+Breathe, then choose like a boss.
+Keep one promise today.
+Do it tired.
+Do it scared.
+Do it anyway.
+Small step, right now.
+Press start.
+Shoes on. Go.
+March for five minutes.
+Ask your stomach, not your mood.
+Close the fridge and think.
+Choose your goal over habit.
+Don't quit at noon.
+Fix the next meal.
+One win before bed.
+Count this as round one.
+Make this hour clean.
+Go collect one small win.
+Your move.
+Now do it.
+Action, not promises.
+Begin before the excuse.
+Stretch, breathe, attack the task.
+Fill that water glass.
+Check in before you munch.
+Wait five minutes. Stay in charge.
+Sleep on time tonight.
+Cook it, plate it, enjoy it.
+No phone while eating.
+Put the packet down and check hunger.
+Beat your yesterday.
+Hold your line.
+Stay in the fight.
+Show me one rep.
+Then show me another.
+Finish what you started.
+Get back on track.
+No restart date. Restart now.
+Win this one.
+Take charge.
+Be your own coach.
+Step one. Go.
+Keep marching.
+Don't hand today away.
+Make the strong choice.
+Act like the goal matters.
+Keep your eyes up and go.
+Work quietly. Keep going.
+Call the urge by its name.
+Do the hard five minutes.
+Choose on purpose.
+Your task first.
+Move those legs.
+Start. Right. Now.
+Drop the excuse.
+Protect your progress.
+One clean decision. Go.
+Give me today.
+Turn words into sweat.
+Stop scrolling, start moving.
+Make her proud.
+Show up again tomorrow too.
+Forward. Only forward.
+Go get it.`.split('\n');
+const SOLO=`Get up. Nobody is doing this for you.
+They wrote off the honeybee. Fly anyway.
+You said "I will". Show me.
+Excuses had last week. Today is yours.
+You are not a finished story.
+Let them talk. You have work to do.
+Wear the dream first. Work for it daily.
+That beautiful dress needs a stubborn girl.
+You want to feel beautiful? Fight for your confidence.
+Bored again? Move. The fridge has no answers.
+The one who decides is you.
+Rise. Again. And again.
+Your hurt can be fuel. Burn it on the workout.
+Don't prove them right by quitting.
+No shortcuts. No surrender.`.split('\n');
+const MOT_TOTAL=SOLO.length+OPEN.length*PUSH.length;
+function motAt(n){if(n%376===0&&n/376<SOLO.length)return SOLO[n/376];let k=n-Math.min(SOLO.length,Math.ceil(n/376)),N=OPEN.length*PUSH.length,x=(k*(PUSH.length+1))%N;return OPEN[Math.floor(x/PUSH.length)]+' '+PUSH[x%PUSH.length]}
+function nextMot(){let n=Math.floor(Math.random()*MOT_TOTAL);try{let last=localStorage.getItem('steadypath_fire_n');if(last!==null)n=(+last+1)%MOT_TOTAL;localStorage.setItem('steadypath_fire_n',n)}catch(e){}return motAt(n)}
 let currentMot=nextMot();
 
 /* ---------- craving coach ---------- */
@@ -784,4 +934,23 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.p
 refresh();go('dashboard');focusTick();
 if(!s.onboarded&&!s.profile.name&&!activeDays().size)setup(0);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+/* fierce lines for coach, fasting and calorie box */
+const FIRE={hungry:['Real hunger? Eat properly. Warriors need fuel.','Sit down and eat a real meal. No guilt.'],bored:['Bored is not hungry. Get to that book!','Dodging work? One page. NOW.'],emotion:['Hurting? Call someone. The snack can’t hug you.','Feel it, breathe it, don’t just chew it.'],cue:['It smells good. You are still the boss.','Ten minutes. Make that food wait for YOU.'],full:['You’re full. Plate away. Done!','Enough means enough. Walk off like a queen.'],habit:['Autopilot! Wake up. Change the move.','That old habit doesn’t give orders anymore.'],unsure:['Stop. Check yourself. Water first.','Don’t guess with your mouth. Check in.']};
+TRIG.forEach(t=>t.mot=FIRE[t.id]);
+const FAST=['You’ve come this far! Don’t hand it to a boredom snack.','That’s a craving knocking. Don’t open the door.','Hours done. Hold your head high.','Hands busy, mind busy. Go!','Don’t grab whatever you see. Choose your meal.','Plan your breaking meal like a boss.','Bored mouth? Give your brain a job.','You started this clock. Own it.'];
+const DEF=['Deficit today. You did that. Do it again!','Good work, fighter. Stack another day.','On track! Keep your head up.','That’s discipline showing. Carry on.'];
+const SUR=['Over today? No crying. Next meal, back in line.','One heavy day is not the war. Fight on.','Own it, log it, move on.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let fastLine=pick(FAST),defLine=Math.floor(Math.random()*12);
+$('dResTile').closest('.bal').insertAdjacentHTML('afterend','<p class="fire" id="defFire"></p>');
+const fireRefresh=refresh;refresh=function(){fireRefresh();fireText()};
+function fireText(){
+ put('fastCheer',(s.activeFast?fastLine:'Ready when you choose. Plan your meals first.')+' Truly hungry, dizzy or unwell? Eat. That’s an order.');
+ let e=energyForDate(today()),d=e.balance;
+ put('defFire',!foodsToday().length?'No food logged. Report in, soldier!':d<0?SUR[defLine%SUR.length]:d>700?'Big gap so far. Eat your proper meals. Starving is not discipline.':DEF[defLine%DEF.length])}
+const fireGo=go;go=function(p){fireGo(p);fastLine=pick(FAST);defLine++;fireText()};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+refresh();
 </script></body></html>
