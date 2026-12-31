@@ -390,7 +390,7 @@ document.getElementById('manualFastLogStart').value=localDateTimeValue(new Date(
 document.getElementById('manualFastLogEnd').value=localDateTimeValue(new Date());
 document.getElementById('startFastEarlier').onclick=()=>{let v=document.getElementById('manualFastStart').value;if(!v){msg('Please enter the actual start date and time');return}let start=new Date(v);if(Number.isNaN(start.getTime())||start>Date.now()){msg('Start time must be a valid time in the past');return}if(s.activeFast&&!confirm('A fast is already running. Replace its start time with this earlier time?'))return;s.activeFast=start.toISOString();save();msg('Fasting timer started from your entered time')};
 document.getElementById('savePastFast').onclick=()=>{let a=document.getElementById('manualFastLogStart').value,b=document.getElementById('manualFastLogEnd').value;if(!a||!b){msg('Please enter both fasting start and end times');return}let start=new Date(a),end=new Date(b),hours=(end-start)/36e5;if(!Number.isFinite(hours)||hours<=0||end>Date.now()){msg('Please check the start and end times');return}s.fasts.push({id:String(Date.now()),date:localDateValue(start),start:start.toISOString(),end:end.toISOString(),hours:+hours.toFixed(2),manual:true});save();msg('Completed fasting session recorded')};
-function progressRender(){let w=latest(),start=+s.profile.start||0,target=+s.profile.target||0,h=+s.profile.height||0;document.getElementById('pWeight').textContent=w?w.weight+' kg':'—';document.getElementById('pChange').textContent=w&&start?(w.weight-start).toFixed(1)+' kg':'—';document.getElementById('pRemaining').textContent=w&&target?Math.abs(w.weight-target).toFixed(1)+' kg':'—';let bmi=w&&h?w.weight/((h/100)**2):0;document.getElementById('pBMI').textContent=bmi?bmi.toFixed(1):'—';document.getElementById('pBMIText').textContent=bmi?(()=>{let category=bmi<18.5?'Below the standard adult range':bmi<25?'Within the standard adult range':bmi<30?'Above the standard adult range':'In the higher adult BMI range';let review=bmi<18.5?'This result is below the usual adult reference range. BMI alone cannot explain the reason or assess nutrition.':bmi<25?'This result falls within the usual adult reference range. It is one measure and does not describe body composition.':bmi<30?'This result is above the usual adult reference range. Waist measurement, body composition and other health factors also matter.':'This result is in a higher adult BMI range. BMI is a screening measure, not a diagnosis, and should be interpreted alongside other health factors.';return category+' · '+review+' Adult reference only.'})():'Add height in settings';document.getElementById('weightList').innerHTML=s.weights.length?s.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listrow"><div><b>${dateText(x.date)}</b><small>${x.waist?'Waist '+x.waist+' cm':''}</small></div><div class="row"><b>${x.weight} kg</b><button class="btn red sm" onclick="delWeight('${x.id}')">×</button></div></div>`).join(''):'Add a weigh-in to start your progress chart.'}
+function progressRender(){let w=latest(),start=+s.profile.start||0,target=+s.profile.target||0,h=+s.profile.height||0;document.getElementById('pWeight').textContent=w?w.weight+' kg':'—';document.getElementById('pChange').textContent=w&&start?(w.weight-start).toFixed(1)+' kg':'—';document.getElementById('pRemaining').textContent=w&&target?Math.abs(w.weight-target).toFixed(1)+' kg':'—';let bmi=w&&h?w.weight/((h/100)**2):0;document.getElementById('pBMI').textContent=bmi?bmi.toFixed(1):'—';document.getElementById('pBMIText').textContent=bmi?'BMI is a screening measure, not a diagnosis':'Add height in settings';document.getElementById('weightList').innerHTML=s.weights.length?s.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listrow"><div><b>${dateText(x.date)}</b><small>${x.waist?'Waist '+x.waist+' cm':''}</small></div><div class="row"><b>${x.weight} kg</b><button class="btn red sm" onclick="delWeight('${x.id}')">×</button></div></div>`).join(''):'Add a weigh-in to start your progress chart.'}
 function chart(id,vals,color,labels=[]){let c=document.getElementById(id);if(!c)return;let ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;ctx.scale(d,d);ctx.clearRect(0,0,w,h);let pad=25,bottom=34;if(!vals.length){ctx.fillStyle='#87948b';ctx.font='12px sans-serif';ctx.fillText('Add records to see your trend',12,h/2);return}let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}ctx.strokeStyle='#e8eee9';for(let j=0;j<4;j++){let y=pad+(h-pad-bottom)*j/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();vals.forEach((v,i)=>{let x=pad+(w-2*pad)*(vals.length===1?.5:i/(vals.length-1)),y=h-bottom-(v-min)/(max-min)*(h-pad-bottom);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();vals.forEach((v,i)=>{let x=pad+(w-2*pad)*(vals.length===1?.5:i/(vals.length-1)),y=h-bottom-(v-min)/(max-min)*(h-pad-bottom);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()});ctx.fillStyle='#718078';ctx.font='10px sans-serif';ctx.textAlign='center';labels.forEach((lab,i)=>{let show=labels.length<=7||i===0||i===labels.length-1||i%Math.ceil(labels.length/5)===0;if(show){let x=pad+(w-2*pad)*(labels.length===1?.5:i/(labels.length-1));ctx.fillText(lab,x,h-9)}})}
 function energyChart(){let c=document.getElementById('energyChart');if(!c)return;let ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let rows=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=dkey(d);rows.push({label:d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'}),...energyForDate(ds)})}let max=Math.max(1000,...rows.flatMap(x=>[x.food,x.burn]))*1.12,left=34,right=10,top=10,bottom=32,plotH=h-top-bottom,group=(w-left-right)/7,bw=Math.min(15,group*.28);ctx.font='10px sans-serif';ctx.textAlign='right';ctx.fillStyle='#718078';for(let j=0;j<=3;j++){let y=top+plotH*j/3;ctx.strokeStyle='#e8eee9';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(Math.round(max*(1-j/3)),left-5,y+3)}rows.forEach((r,i)=>{let cx=left+group*(i+.5),a=plotH*r.food/max,b=plotH*r.burn/max;ctx.fillStyle='#d68a4c';ctx.fillRect(cx-bw-2,top+plotH-a,bw,a);ctx.fillStyle='#2d7756';ctx.fillRect(cx+2,top+plotH-b,bw,b);ctx.fillStyle='#718078';ctx.textAlign='center';ctx.fillText(r.label,cx,h-9)})}
 function charts(){let a=s.weights.slice().sort((x,y)=>x.date.localeCompare(y.date)).slice(-12);chart('weightChart',a.map(x=>+x.weight),'#2d7756',a.map(x=>new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})));let vals=[],burns=[],labs=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=dkey(d);labs.push(d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'}));vals.push(s.foods.filter(x=>x.date===ds).reduce((n,x)=>n+(+x.kcal||0),0));burns.push(+(s.workouts[ds]?.kcal||0))}chart('calChart',vals,'#d68a4c',labs);chart('burnChart',burns,'#2d7756',labs);energyChart()}
@@ -890,95 +890,64 @@ show();
 })();
 </script>
 <script>
-/* ===== Weight projection and daily energy history ===== */
+/* ===== Weight projection (approximate: 7,700 kcal = 1 kg) ===== */
 (()=>{
-const K=7700,cfg=()=>s.proj||(s.proj={weight:'',deficit:'',target:'',mode:'past'});
-const list=()=>(Array.isArray(s.avoided)?s.avoided:(s.avoided=[]));
+const K=7700,cfg=()=>s.proj||(s.proj={weight:'',deficit:'',target:'',mode:'avg'});
+const list=()=>(Array.isArray(s.avoided)?s.avoided:(s.avoided=[])),used=()=>list().filter(x=>!x.eaten&&+x.kcal>0&&x.date<=today());
 const noon=d=>new Date(d+'T12:00:00'),gapDays=(a,b)=>Math.round((noon(b)-noon(a))/864e5);
 const plus=n=>{let d=noon(today());d.setDate(d.getDate()+n);return dkey(d)};
 const month=m=>{let d=noon(today()),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return dkey(d)};
-const f=n=>Number.isFinite(n)?n.toFixed(1)+' kg':'—';
-const field=(id,l,extra)=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" ${extra}></div>`;
-const table=(head,rows)=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><tr>${head.map(h=>`<th style="padding:8px 4px">${h}</th>`).join('')}</tr>${rows.map(r=>`<tr style="border-top:1px solid var(--line)">${r.map(c=>`<td style="padding:8px 4px">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const f=n=>n>=30?n.toFixed(1)+' kg':'—',field=(id,l,extra)=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" ${extra}></div>`;
+const table=(head,rows)=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr style="border-top:1px solid var(--line)">${r.map(c=>`<td style="padding:7px 4px">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 document.querySelector('.nav button[data-page="progress"]').insertAdjacentHTML('afterend','<button data-page="projection">'+icon('progress')+'<span>Weight projection</span></button>');
 document.querySelector('.nav button[data-page="projection"]').onclick=()=>go('projection');
 $('page-progress').insertAdjacentHTML('afterend',`<section class="page" id="page-projection">
-<div class="head"><div><h1>Weight projection</h1><p>Your recorded weight history, daily energy balance and approximate future projections.</p></div></div>
-<div class="card"><h3>Daily calorie deficit</h3><p class="tiny">Automatically retrieved from your food diary and the app's estimated energy-use calculation. Days without a food record are shown as missing, not assumed to be a deficit.</p><div class="form">${field('pjW','Latest weight (kg)','type="number" step="0.1"')}${field('pjD','Daily deficit override (optional)','type="number" min="0" max="3000" placeholder="Leave blank to use recorded daily average"')}</div><p class="tiny" id="pjInfo"></p><div id="pjDaily"></div><details style="margin-top:12px"><summary>How this is calculated</summary><p>The app estimates daily energy balance as estimated energy used minus recorded food calories. Future projections use the average of days with recorded food data unless you enter a daily deficit override. 7,700 kcal is used as an approximate 1 kg conversion.</p><p>Scenario A uses the recorded deficit. The avoided-calorie impact is calculated separately from the original starting weight: original weight + cumulative avoided calories ÷ 7,700. It is NOT added to the latest weight and is NOT a second current-weight projection.</p><p>These are arithmetic estimates, not predictions of actual scale changes. Historical weigh-ins remain actual records and are not replaced by projections.</p></details></div>
-<div class="card gap"><h3>Complete weight journey and next 12 months</h3><div id="pjChart"></div><div class="row wrap tiny"><span style="color:#23634d">● Actual weight history</span><span style="color:#23834d">━ A: recorded deficit</span><span style="color:#d9772b">┅ Avoided calories from original weight</span></div><input type="range" id="pjDay" min="0" max="365" value="30" style="width:100%" aria-label="Choose a future date"><p class="success" id="pjPoint" aria-live="polite"></p><div id="pjTable"></div></div>
+<div class="head"><div><h1>Weight projection</h1><p>Compare keeping your deficit with eating what you avoided.</p></div></div>
+<div class="card"><div class="form">${field('pjW','Current weight (kg)','type="number" step="0.1"')}${field('pjD','Daily calorie deficit (kcal)','type="number" min="0" placeholder="Example: 400"')}
+<div class="field full"><label for="pjMode">Avoided food after today</label><select id="pjMode"><option value="avg">I keep avoiding at my recorded daily average</option><option value="past">Count only the entries already recorded</option></select></div></div>
+<p class="tiny" id="pjInfo"></p><details><summary>How this is calculated</summary><p>7,700 kcal is treated as about 1 kg. Your deficit is taken to already include the food you avoided, so scenario A never subtracts it again.</p><p><b>A, keep the deficit:</b> current weight − (deficit × days ÷ 7,700).</p><p><b>B, ate the avoided food:</b> A + (recorded avoided calories + daily average × future days) ÷ 7,700. The average is your recorded total ÷ days since your first entry (at least 7 days). Choosing “only recorded entries” drops the future part.</p><p>Real weight changes are uneven and loss often slows over time, so read these as rough figures.</p></details></div>
+<div class="card gap"><h3>Next 12 months</h3><div id="pjChart"></div><div class="row wrap tiny"><span style="color:#23834d">● A: keep the deficit</span><span style="color:#d9772b">┅ B: ate the avoided food</span></div><input type="range" id="pjDay" min="0" max="365" value="30" style="width:100%" aria-label="Choose a date on the graph"><p class="success" id="pjPoint" aria-live="polite"></p><div id="pjTable"></div></div>
 <div class="card gap"><h3>Target weight date</h3>${field('pjT','Target weight (kg)','type="number" step="0.1"')}<p id="pjResult" aria-live="polite"></p><div id="pjSteps"></div></div>
-<div class="card gap"><h3 id="pjFormTitle">Add avoided food</h3><p class="tiny">Record calories you deliberately avoided. They are only added back in Scenario B.</p><div class="form">${field('pjName','Food','placeholder="Example: chocolate"')}${field('pjKcal','Calories avoided','type="number" min="1" max="5000"')}${field('pjDate','Date','type="date"')}</div><div class="row wrap"><button class="btn" type="button" id="pjSave">Add entry</button><button class="btn gray" type="button" id="pjCancel" hidden>Cancel</button></div><p id="pjTotal"></p><div id="pjList"></div></div></section>`);
-let editing=null,model=null,chartPoints=[];
-function dailyRecords(){
- const dates=[...new Set([...s.foods.map(x=>x.date),...Object.keys(s.workouts)])].filter(d=>d&&d<=today()).sort();
- return dates.map(d=>({date:d,...energyForDate(d)})).filter(x=>s.foods.some(f=>f.date===x.date));
-}
-function calc(){
- let c=cfg(),w=+(c.weight||latest()?.weight||s.profile.start)||0,records=dailyRecords(),valid=records.filter(x=>Number.isFinite(x.balance)),avg=valid.length?valid.reduce((n,x)=>n+x.balance,0)/valid.length:0;
- let override=c.deficit!==''&&c.deficit!==undefined?+c.deficit:null,D=override===null?avg:override;
- let a=list().filter(x=>+x.kcal>0&&x.date<=today()).sort((x,y)=>x.date.localeCompare(y.date));
- let total=a.reduce((n,x)=>n+(+x.kcal||0),0),first=a[0]?.date,span=first?Math.max(1,gapDays(first,today())+1):0,avoidedAvg=span?total/span:0;
- // The avoided-calorie impact is a separate counterfactual anchored to the ORIGINAL starting weight.
- // It is deliberately NOT added to the latest/current weight and does NOT subtract the actual deficit.
- let original=+(s.profile.start||s.weights.slice().sort((x,y)=>x.date.localeCompare(y.date))[0]?.weight||w);
- let A=t=>w-D*t/K;
- let B=t=>original+(total+avoidedAvg*t)/K;
- return{w,original,D,avg,records,valid,a,total,avoidedAvg,A,B,ok:w>=30&&w<=350&&D!==null&&Number.isFinite(D)&&D>=0&&D<=3000,override:override!==null};
-}
-function point(){
- if(!model?.ok)return;
- let t=+$('pjDay').value,a=model.A(t),b=model.B(t);
- $('pjPoint').innerHTML=`<b>${dateText(plus(t))}</b><br>Scenario A (recorded deficit): ${f(a)}<br>Avoided-calorie impact from original weight: ${f(b)}<br>Difference from original weight: ${(b-m.original).toFixed(2)} kg<br>Actual projected weight (A): ${f(a)}`;
-}
-function chart(){
- let m=model,box=$('pjChart'),W=Math.max(290,box.clientWidth||600),H=285,L=42,R=14,T=12,BOT=34;
- let history=s.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),last=latest(),startDate=last?.date||today(),start=noon(startDate),end=noon(plus(365));
- let minDate=history.length?Math.min(...history.map(x=>noon(x.date).getTime())):start.getTime(),maxDate=end.getTime();
- let future=[...Array(13)].map((_,i)=>{let d=month(i),t=Math.max(0,gapDays(startDate,d));return{date:d,t,a:m.A(t),b:m.B(t)}});
- let vals=[...history.map(x=>+x.weight),...future.flatMap(x=>[x.a,x.b])].filter(Number.isFinite),lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);if(hi<=lo)hi=lo+2;
- let X=d=>L+(noon(d).getTime()-minDate)/(maxDate-minDate)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-BOT);
- let path=arr=>arr.map((p,i)=>(i?'L':'M')+X(p.date).toFixed(1)+' '+Y(p.weight).toFixed(1)).join(' ');
- let histPath=history.map(x=>({date:x.date,weight:+x.weight}));
- let originDate=history[0]?.date||startDate;
- let avoidedHistory=[],runningAvoided=0;
- for(const entry of m.a){runningAvoided+=(+entry.kcal||0);avoidedHistory.push({date:entry.date,weight:m.original+runningAvoided/K})}
- let futureA=[{date:startDate,weight:m.w},...future.slice(1).map(x=>({date:x.date,weight:x.a}))];
- let futureB=[{date:originDate,weight:m.original},...avoidedHistory.filter(x=>x.date>=originDate&&x.date<=startDate),{date:startDate,weight:m.B(0)},...future.slice(1).map(x=>({date:x.date,weight:x.b}))];
- let grid='';for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4,y=Y(v);grid+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebe6"/><text x="2" y="${y+4}" font-size="10" fill="#718078">${v.toFixed(0)}kg</text>`}
- for(let i=0;i<=6;i++){let d=new Date(minDate+(maxDate-minDate)*i/6),lab=d.toLocaleDateString(undefined,{month:'short',year:'2-digit'});grid+=`<text x="${X(dkey(d))}" y="${H-8}" text-anchor="middle" font-size="9" fill="#718078">${lab}</text>`}
- let histCircles=history.map(x=>`<circle cx="${X(x.date)}" cy="${Y(+x.weight)}" r="3.5" fill="#23634d"><title>${dateText(x.date)}: ${x.weight} kg (recorded)</title></circle>`).join('');
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;touch-action:pan-y" role="img" aria-label="Historical and projected weight graph">${grid}${histPath.length>1?`<polyline points="${histPath.map(p=>X(p.date)+','+Y(p.weight)).join(' ')}" fill="none" stroke="#23634d" stroke-width="2.8"/>`:''}${histCircles}<polyline points="${futureA.map(p=>X(p.date)+','+Y(p.weight)).join(' ')}" fill="none" stroke="#23834d" stroke-width="2.5"/> <polyline points="${futureB.map(p=>X(p.date)+','+Y(p.weight)).join(' ')}" fill="none" stroke="#d9772b" stroke-width="2.5" stroke-dasharray="7 5"/>${future.slice(1).map(x=>`<circle cx="${X(x.date)}" cy="${Y(x.a)}" r="3" fill="#23834d"><title>${dateText(x.date)} A ${x.a.toFixed(1)} kg</title></circle><circle cx="${X(x.date)}" cy="${Y(x.b)}" r="3" fill="#d9772b"><title>${dateText(x.date)} B ${x.b.toFixed(1)} kg</title></circle>`).join('')}</svg>`;
- box.querySelector('svg').onclick=e=>{let r=e.currentTarget.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,ts=minDate+(px-L)/(W-L-R)*(maxDate-minDate),days=Math.round((ts-start.getTime())/864e5);$('pjDay').value=Math.max(0,Math.min(365,days));point()};
-}
-function target(){
- let m=model,T=+cfg().target,out=$('pjResult'),st=$('pjSteps');st.innerHTML='';
- if(!T)return out.textContent='Enter a target weight to see the approximate date.';
- if(!m.ok||!(m.D>0))return out.textContent='Recorded calorie data is not available yet. Enter a daily deficit override or record food to calculate an average.';
- if(T<30||T>=m.w)return out.textContent='Enter a target from 30 kg up to below your latest weight.';
- let n=Math.ceil((m.w-T)*K/m.D-1e-9);if(n>3650)return out.textContent='At this rate the target is more than 10 years away.';
- let d=plus(n),rows=[];for(let i=1;;i++){let day=gapDays(today(),month(i));if(day>=n)break;rows.push([i,dateText(month(i)),f(m.A(day))])}rows.push(['Target',dateText(d),f(T)]);
- out.innerHTML=`<b>Estimated date: ${dateText(d)}</b><br>About ${n} days (${(n/30.44).toFixed(1)} months).`;
- st.innerHTML=table(['Month','Date','Projected weight (A)'],rows);
-}
-function draw(){
- let c=cfg();for(let [id,v] of [['pjW',c.weight||latest()?.weight||s.profile.start||''],['pjD',c.deficit??''],['pjT',c.target||s.profile.target||'']])if(document.activeElement!==$(id))$(id).value=v;
+<div class="card gap"><h3 id="pjFormTitle">Add avoided food</h3><div class="form">${field('pjName','Food','placeholder="Example: chocolate"')}${field('pjKcal','Calories avoided','type="number" min="1" max="5000"')}${field('pjDate','Date','type="date"')}</div><div class="row wrap"><button class="btn" type="button" id="pjSave">Add entry</button><button class="btn gray" type="button" id="pjCancel" hidden>Cancel</button></div><p id="pjTotal"></p><div id="pjList"></div></div></section>`);
+let editing=null,model=null;
+function calc(){let c=cfg(),w=+(c.weight||latest()?.weight||s.profile.start)||0,D=c.deficit===''?null:+c.deficit,a=used(),total=a.reduce((n,x)=>n+ +x.kcal,0),first=a.map(x=>x.date).sort()[0],avg=first?total/Math.max(7,gapDays(first,today())+1):0,rate=c.mode==='past'?0:avg;
+ let A=t=>w-D*t/K;return{w,D,total,avg,A,B:t=>A(t)+(total+rate*t)/K,ok:w>=30&&w<=250&&D!==null&&D>=0&&D<=3000}}
+function point(){if(!model?.ok)return;let t=+$('pjDay').value,a=model.A(t),b=model.B(t),x=$('pjX');
+ $('pjPoint').innerHTML=`<b>${dateText(plus(t))}</b><br>A: ${f(a)} · B: ${f(b)}<br>Difference: ${(b-a).toFixed(2)} kg`;
+ if(x){let px=+x.dataset.l+t/365*+x.dataset.p;x.setAttribute('x1',px);x.setAttribute('x2',px)}}
+function chart(){let m=model,box=$('pjChart'),W=Math.max(280,box.clientWidth||600),H=260,L=36,P=W-L-14,days=Array.from({length:13},(_,i)=>i?gapDays(today(),month(i)):0),all=days.flatMap(t=>[m.A(t),m.B(t)]),lo=Math.floor(Math.min(...all)-.5),hi=Math.ceil(Math.max(...all)+.5);
+ let X=t=>L+Math.min(t,365)/365*P,Y=v=>10+(hi-v)/(hi-lo)*(H-40),line=(fn,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash}" points="${days.map(t=>X(t)+','+Y(fn(t))).join(' ')}"/>`+days.map(t=>`<circle cx="${X(t)}" cy="${Y(fn(t))}" r="3" fill="${col}"/>`).join('');
+ let out='';for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;out+=`<line x1="${L}" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9aab9e55"/><text x="0" y="${Y(v)+3}">${v.toFixed(0)}kg</text>`}
+ for(let i=0;i<=12;i+=3)out+=`<text x="${X(days[i])}" y="${H-8}" text-anchor="${i===12?'end':'middle'}">${noon(month(i)).toLocaleDateString(undefined,{month:'short',year:'2-digit'})}</text>`;
+ box.innerHTML=`<svg class="graph" viewBox="0 0 ${W} ${H}" style="cursor:pointer;touch-action:pan-y" data-l="${L}" data-p="${P}">${out}${line(m.A,'#23834d','')}${line(m.B,'#d9772b','7 5')}<line id="pjX" data-l="${L}" data-p="${P}" y1="10" y2="${H-30}" stroke="currentColor" opacity=".5"/></svg>`;
+ box.firstChild.onclick=e=>{let r=e.currentTarget.getBoundingClientRect(),t=((e.clientX-r.left)*W/r.width-L)/P*365;$('pjDay').value=Math.round(Math.max(0,Math.min(365,t)));point()};point()}
+function target(){let m=model,T=+cfg().target,out=$('pjResult'),st=$('pjSteps');st.innerHTML='';
+ if(!T)return out.textContent='Enter a target weight to see the date.';
+ if(!m.ok||!(m.D>0))return out.textContent='Enter your current weight and a deficit above 0.';
+ if(T<30||T>=m.w)return out.textContent='Enter a target from 30 kg up to below your current weight.';
+ let n=Math.ceil((m.w-T)*K/m.D-1e-9);if(n>3650)return out.textContent='At this deficit the target is more than 10 years away.';
+ let b=0;while(b<=3650&&m.B(b)>T)b++;let d=plus(n);
+ out.innerHTML=`<b>Estimated date: ${dateText(d)}</b> (${noon(d).toLocaleDateString(undefined,{month:'long',year:'numeric'})})<br>About ${n} days, or ${(n/30.44).toFixed(1)} months.<br><span class="tiny">Scenario B: ${b>3650?'not reached within 10 years':dateText(plus(b))}</span>`;
+ let rows=[];for(let i=1;;i++){let day=gapDays(today(),month(i));if(day>=n)break;rows.push([i,dateText(month(i)),f(m.A(day))])}rows.push(['Target',dateText(d),f(T)]);st.innerHTML=table(['Month','Date','Weight (A)'],rows)}
+function draw(){let c=cfg();for(let [id,v] of [['pjW',c.weight||latest()?.weight||s.profile.start||''],['pjD',c.deficit],['pjT',c.target||s.profile.target||''],['pjMode',c.mode]])if(document.activeElement!==$(id))$(id).value=v;
  if(!c.target&&s.profile.target)c.target=s.profile.target;
  $('pjDate').max=today();if(!$('pjDate').value)$('pjDate').value=today();
- let m=model=calc();
- put('pjTotal',`Total avoided: ${Math.round(m.total).toLocaleString()} kcal ≈ ${(m.total/K).toFixed(2)} kg`);
- put('pjInfo',`${m.override?'Using your entered daily deficit override':'Automatically using recorded daily average'}: ${Math.round(m.D||0)} kcal/day · ${m.valid.length} days with food records · ${m.records.length-m.valid.length} days unavailable.`);
- $('pjDaily').innerHTML=m.records.length?table(['Date','Food','Estimated used','Daily deficit'],m.records.slice(-14).reverse().map(x=>[dateText(x.date),x.food+' kcal',x.burn+' kcal',`${x.balance>=0?'+':''}${x.balance} kcal`])):'No dated food records found yet.';
- $('pjList').innerHTML=list().filter(x=>+x.kcal>0).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listrow"><div><b>${esc(x.name)}</b><small>${dateText(x.date)}${x.eaten?' · eaten later':''}</small></div><b>${+x.kcal} kcal</b><button class="btn gray sm" data-edit="${esc(x.id)}">Edit</button><button class="btn red sm" data-del="${esc(x.id)}">Delete</button></div>`).join('')||'<div class="empty">No avoided food recorded yet.</div>';
- if(!m.ok){$('pjChart').innerHTML=$('pjTable').innerHTML='';put('pjPoint','Record food calories or enter a daily deficit override to see projections.')}
- else{$('pjTable').innerHTML=table(['Period','A: actual deficit','Avoided calories from original weight','Difference'],[1,2,3,6,9,12].map(i=>{let d=month(i),t=gapDays(today(),d),a=m.A(t),b=m.B(t);return[`${i} month(s)<br><small>${dateText(d)}</small>`,f(a),f(b),(b-a).toFixed(2)+' kg']}));if($('page-projection').classList.contains('active'))chart()}
- target();
-}
-for(let [id,k] of [['pjW','weight'],['pjD','deficit'],['pjT','target']])$(id).onchange=e=>{cfg()[k]=e.target.value;save()};
+ let m=model=calc();put('pjTotal',`Total avoided: ${Math.round(m.total).toLocaleString()} kcal ≈ ${(m.total/K).toFixed(2)} kg`);
+ put('pjInfo',m.ok?`Recorded average used: ${Math.round(m.avg)} kcal a day.`:'Enter your current weight (30–250 kg) and daily deficit (0–3000 kcal).');
+ $('pjList').innerHTML=list().filter(x=>+x.kcal>0).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listrow"><div><b>${esc(x.name)}</b><small>${dateText(x.date)}${x.eaten?' · eaten later, not counted':''}</small></div><b>${+x.kcal} kcal</b><button class="btn gray sm" data-edit="${esc(x.id)}">Edit</button><button class="btn red sm" data-del="${esc(x.id)}">Delete</button></div>`).join('')||'<div class="empty">No avoided food recorded yet.</div>';
+ if(!m.ok){$('pjChart').innerHTML=$('pjTable').innerHTML='';put('pjPoint','The graph appears once weight and deficit are filled in.')}
+ else{$('pjTable').innerHTML=table(['Month','A: deficit','B: ate it','Difference'],Array.from({length:12},(_,i)=>{let d=month(i+1),t=gapDays(today(),d),a=m.A(t),b=m.B(t);return[`<b>${i+1}</b><br><small>${dateText(d)}</small>`,f(a),f(b),(b-a).toFixed(2)+' kg']}));if($('page-projection').classList.contains('active'))chart()}
+ target()}
+for(let [id,k] of [['pjW','weight'],['pjD','deficit'],['pjT','target'],['pjMode','mode']])$(id).onchange=e=>{cfg()[k]=e.target.value;save()};
 $('pjDay').oninput=point;
 function reset(){editing=null;$('pjName').value=$('pjKcal').value='';$('pjDate').value=today();$('pjCancel').hidden=true;put('pjFormTitle','Add avoided food');put('pjSave','Add entry')}
 $('pjCancel').onclick=reset;
-$('pjSave').onclick=()=>{let name=$('pjName').value.trim(),kcal=Math.round(+$('pjKcal').value),date=$('pjDate').value;if(!name)return msg('Enter the food.');if(!(kcal>0&&kcal<=5000))return msg('Enter calories from 1 to 5000.');if(!date||date>today())return msg('Choose today or an earlier date.');let old=list().find(x=>x.id===editing);if(old)Object.assign(old,{name,kcal,date,eaten:false});else list().push({id:uid(),name,kcal,date,qty:1,cat:'Other',eaten:false});reset();save();msg('Saved')};
-$('pjList').onclick=e=>{let {edit,del}=e.target.dataset,x=list().find(a=>a.id===(edit||del));if(!x)return;if(del){if(!confirm('Delete this entry?'))return;s.avoided=list().filter(a=>a!==x);if(editing===x.id)reset();save()}else{editing=x.id;$('pjName').value=x.name;$('pjKcal').value=x.kcal;$('pjDate').value=x.date;$('pjCancel').hidden=false;put('pjFormTitle','Edit entry');put('pjSave','Save changes');$('pjFormTitle').scrollIntoView({block:'center'})}};
+$('pjSave').onclick=()=>{let name=$('pjName').value.trim(),kcal=Math.round(+$('pjKcal').value),date=$('pjDate').value;
+ if(!name)return msg('Enter the food.');if(!(kcal>0&&kcal<=5000))return msg('Enter calories from 1 to 5000.');if(!date||date>today())return msg('Choose today or an earlier date.');
+ let old=list().find(x=>x.id===editing);if(old)Object.assign(old,{name,kcal,date});else list().push({id:uid(),name,kcal,date,qty:1,cat:'Other',eaten:false});reset();save();msg('Saved')};
+$('pjList').onclick=e=>{let {edit,del}=e.target.dataset,x=list().find(a=>a.id===(edit||del));if(!x)return;
+ if(del){if(!confirm('Delete this entry?'))return;s.avoided=list().filter(a=>a!==x);if(editing===x.id)reset();save()}
+ else{editing=x.id;$('pjName').value=x.name;$('pjKcal').value=x.kcal;$('pjDate').value=x.date;$('pjCancel').hidden=false;put('pjFormTitle','Edit entry');put('pjSave','Save changes');$('pjFormTitle').scrollIntoView({block:'center'})}};
 const r=refresh;refresh=function(){r();draw()};
 const g=go;go=function(p){g(p);if(p==='projection'){put('titleTop','Weight projection');draw()}};
 window.addEventListener('resize',()=>{if($('page-projection').classList.contains('active')&&model?.ok)chart()});
